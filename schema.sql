@@ -113,7 +113,7 @@ CREATE TABLE journalist_profiles (
 CREATE TABLE public_user_profiles (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
     user_id BIGINT NOT NULL UNIQUE,
-    full_name VARCHAR(150),
+    full_name VARCHAR(150) NOT NULL,
     profile_image TEXT,
     dob DATE,
     gender ENUM('MALE', 'FEMALE', 'OTHER'),
@@ -161,6 +161,9 @@ CREATE TABLE articles (
 
     short_description TEXT,
     content LONGTEXT NOT NULL,
+
+    key_points JSON NULL,
+    youtube_url TEXT NULL,
 
     featured_image TEXT,
 
@@ -264,6 +267,39 @@ CREATE TABLE article_versions (
     KEY idx_av_article (article_id)
 );
 
+CREATE TABLE article_likes (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    article_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uniq_article_user_like (article_id, user_id),
+    KEY idx_al_article (article_id),
+    KEY idx_al_user (user_id),
+    KEY idx_al_created_at (created_at)
+);
+
+CREATE TABLE article_dislikes (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    article_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uniq_article_user_dislike (article_id, user_id),
+    KEY idx_adl_article (article_id),
+    KEY idx_adl_user (user_id),
+    KEY idx_adl_created_at (created_at)
+);
+
+CREATE TABLE article_bookmarks (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    article_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uniq_article_user_bookmark (article_id, user_id),
+    KEY idx_ab_article (article_id),
+    KEY idx_ab_user (user_id),
+    KEY idx_ab_created_at (created_at)
+);
+
 CREATE TABLE audit_logs (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
     module_name VARCHAR(100) NOT NULL,
@@ -322,11 +358,10 @@ CREATE TABLE poll_votes (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
     poll_id BIGINT NOT NULL,
     option_id BIGINT NOT NULL,
-    user_id BIGINT NULL,
+    user_id BIGINT NOT NULL,
     ip_address VARCHAR(100) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uniq_poll_user (poll_id, user_id),
-    UNIQUE KEY uniq_poll_ip (poll_id, ip_address),
     KEY idx_pv_poll (poll_id),
     KEY idx_pv_option (option_id),
     KEY idx_pv_created_at (created_at)
