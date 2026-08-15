@@ -383,3 +383,25 @@ CREATE TABLE article_seo_keywords (
     PRIMARY KEY (article_id, keyword_id),
     KEY idx_ask_keyword (keyword_id)
 );
+
+CREATE TABLE advertisements (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    title VARCHAR(255) NULL,
+    kind ENUM('ADVERTISEMENT','BANNER') NOT NULL DEFAULT 'ADVERTISEMENT',
+    ad_type ENUM('IMAGE','VIDEO') NOT NULL DEFAULT 'IMAGE',
+    file_path TEXT NOT NULL,
+    link_url TEXT NULL,
+    location ENUM('LEFT_SIDEBAR','RIGHT_SIDEBAR') NOT NULL DEFAULT 'RIGHT_SIDEBAR',
+    start_date DATETIME NULL,
+    end_date DATETIME NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    display_order INT DEFAULT 0,
+    created_by BIGINT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    KEY idx_ad_kind (kind),
+    KEY idx_ad_location (location),
+    KEY idx_ad_active (is_active),
+    KEY idx_ad_start (start_date),
+    KEY idx_ad_end (end_date)
+);
