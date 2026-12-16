@@ -405,3 +405,50 @@ CREATE TABLE advertisements (
     KEY idx_ad_start (start_date),
     KEY idx_ad_end (end_date)
 );
+
+CREATE TABLE epaper_editions (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    title VARCHAR(255) NOT NULL,
+    slug VARCHAR(255) NOT NULL UNIQUE,
+    edition_date DATE NOT NULL,
+    edition_name VARCHAR(120) NULL,
+    description TEXT NULL,
+    cover_image TEXT NULL,
+    pdf_path TEXT NULL,
+    total_pages INT DEFAULT 0,
+    start_date DATETIME NULL,
+    end_date DATETIME NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    view_count BIGINT DEFAULT 0,
+    download_count BIGINT DEFAULT 0,
+    is_deleted BOOLEAN DEFAULT FALSE,
+    created_by BIGINT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    KEY idx_epaper_date (edition_date),
+    KEY idx_epaper_active (is_active),
+    KEY idx_epaper_start (start_date),
+    KEY idx_epaper_end (end_date),
+    KEY idx_epaper_deleted (is_deleted)
+);
+
+CREATE TABLE epaper_pages (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    edition_id BIGINT NOT NULL,
+    page_number INT NOT NULL,
+    image_path TEXT NOT NULL,
+    section_title VARCHAR(150) NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uniq_epaper_edition_page (edition_id, page_number),
+    KEY idx_epaper_pages_edition (edition_id)
+);
+
+CREATE TABLE epaper_bookmarks (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    edition_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uniq_epaper_user_bookmark (edition_id, user_id),
+    KEY idx_eb_edition (edition_id),
+    KEY idx_eb_user (user_id)
+);
